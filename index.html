@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JPA - 福岡のライバー事務所・プロダクション</title>
+    <meta name="description" content="福岡県福岡市中央区を拠点とするライバー事務所JPA。世界に発信するスターを生み出すプロジェクト。">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Config for Custom Colors/Fonts -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        jpa: {
+                            cyan: '#00f2ff',
+                            pink: '#ff00cc',
+                            dark: '#1a1a1a',
+                            darker: '#111111',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                        english: ['"Montserrat"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'hero-gradient': 'linear-gradient(135deg, #00f2ff 0%, #ff00cc 100%)',
+                        'text-gradient': 'linear-gradient(to right, #00f2ff, #ff00cc)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles not covered by Tailwind utilities */
+        body {
+            font-family: "Noto Sans JP", sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 重要: 固定ヘッダー分のスクロール位置調整 */
+        html {
+            scroll-padding-top: 80px; /* ヘッダーの高さ分、スクロール位置をずらす */
+        }
+
+        /* Gradient Text Utility */
+        .text-gradient-clip {
+            background: linear-gradient(to right, #00f2ff, #ff00cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Angled Section Separators */
+        .clip-diagonal-top {
+            clip-path: polygon(0 0, 100% 5vw, 100% 100%, 0 100%);
+        }
+        .clip-diagonal-bottom {
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5vw), 0 100%);
+        }
+        
+        /* Hero Animation */
+        .hero-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scroll Animation Base */
+        .scroll-fade {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .scroll-fade.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* CTA Button Pulse */
+        .btn-pulse {
+            box-shadow: 0 0 0 0 rgba(255, 0, 204, 0.7);
+            animation: pulse-pink 2s infinite;
+        }
+        @keyframes pulse-pink {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(255, 0, 204, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(255, 0, 204, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(255, 0, 204, 0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800">
+
+    <!-- Header / Navigation -->
+    <header class="fixed w-full z-50 transition-all duration-300" id="header">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="text-2xl font-english font-black italic tracking-tighter text-white drop-shadow-md relative z-50">
+                JPA<span class="text-sm not-italic font-bold ml-1 align-top opacity-80">Production</span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex space-x-8 items-center">
+                <a href="#about" class="text-white font-bold hover:text-jpa-cyan transition">About</a>
+                <a href="#support" class="text-white font-bold hover:text-jpa-cyan transition">Support</a>
+                <a href="#audition" class="text-white font-bold hover:text-jpa-cyan transition">Audition</a>
+                <a href="#audition" class="px-6 py-2 bg-white text-jpa-pink font-bold rounded-full hover:bg-gray-100 transition shadow-lg transform hover:scale-105">
+                    LINEで応募
+                </a>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <button id="menu-btn" class="md:hidden text-white text-2xl focus:outline-none relative z-50">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Nav Overlay -->
+        <!-- 変更点: bg-jpa-darker -> bg-black に変更し、h-screen w-screenを追加して全画面中央配置を強化 -->
+        <div id="mobile-menu" class="fixed inset-0 w-screen h-screen bg-black bg-opacity-95 transform translate-x-full transition-transform duration-300 flex flex-col justify-center items-center space-y-8 md:hidden z-40">
+            <a href="#about" class="text-white text-xl font-bold mobile-link">About</a>
+            <a href="#support" class="text-white text-xl font-bold mobile-link">Support</a>
+            <a href="#audition" class="text-white text-xl font-bold mobile-link">Audition</a>
+            <a href="#audition" class="text-jpa-cyan text-xl font-bold mobile-link">LINEで応募</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative w-full min-h-screen flex items-start md:items-center justify-center overflow-hidden bg-hero-gradient clip-diagonal-bottom">
+        <!-- Background Decorations -->
+        <div class="absolute top-0 left-0 w-full h-full bg-[url('https://images.unsplash.com/photo-1533174072545-e8d4aa97edf9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
+        
+        <!-- 重要: スマホ時のヘッダー被り対策 padding-top: 32 (128px) -->
+        <div class="container mx-auto px-6 pt-32 pb-12 md:py-0 relative z-10 flex flex-col md:flex-row items-center">
+            <!-- Text Content -->
+            <div class="md:w-1/2 text-center md:text-left mb-10 md:mb-0 hero-fade-in" style="animation-delay: 0.2s;">
+                <p class="text-white font-bold mb-4 tracking-widest text-sm md:text-base">ライバー事務所・タレントマネジメント</p>
+                <h1 class="text-5xl md:text-7xl font-english font-black text-white mb-6 leading-tight italic">
+                    LIVER<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-300 text-4xl md:text-6xl block mt-2">ENTERTAINMENT</span>
+                </h1>
+                <p class="text-white text-lg md:text-xl mb-8 font-bold drop-shadow-lg">
+                    世界に発信するスターを<br>
+                    福岡から生み出すプロジェクト
+                </p>
+                <a href="#audition" class="inline-block bg-white text-jpa-pink px-8 py-4 rounded-full font-black text-lg shadow-xl hover:bg-gray-100 transition transform hover:scale-105 btn-pulse">
+                    LINEで応募・相談する <i class="fab fa-line ml-2"></i>
+                </a>
+            </div>
+
+            <!-- Image Content (Phone Mockup) -->
+            <div class="md:w-1/2 flex justify-center hero-fade-in" style="animation-delay: 0.5s;">
+                <!-- スマホの枠 -->
+                <div class="relative w-64 h-[500px] bg-black rounded-[3rem] border-8 border-gray-800 shadow-2xl overflow-hidden transform rotate-[-5deg] hover:rotate-0 transition duration-500">
+                    <!-- Mockup Screen -->
+                    <div class="absolute inset-0 bg-gray-900">
+                        <img src="img/phone-screen.jpg" alt="Liver Streaming Mockup" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                        
+                        <!-- UI Elements (画像の上に重ねるアイコン類) -->
+                        <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end text-white">
+                            <div class="flex flex-col">
+                                <span class="text-xs bg-red-500 px-2 py-0.5 rounded mb-1 w-max">LIVE</span>
+                                <span class="font-bold">JPA Official</span>
+                                <span class="text-xs opacity-80">現在配信中...</span>
+                            </div>
+                            <div class="space-y-2 flex flex-col items-center">
+                                <i class="fas fa-heart text-pink-500 text-xl animate-bounce"></i>
+                                <i class="fas fa-gift text-yellow-400 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-white hidden md:block">
+            <i class="fas fa-chevron-down text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section class="py-12 bg-white">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <div class="flex items-center mb-6">
+                <h2 class="text-2xl font-english font-black italic text-gray-800 mr-4">NEWS</h2>
+                <div class="h-1 flex-grow bg-gray-200 rounded"></div>
+            </div>
+            <ul class="space-y-4">
+                <!-- WordPress Loop Placeholder -->
+                <li class="flex flex-col md:flex-row md:items-center border-b border-gray-100 pb-3 scroll-fade">
+                    <span class="text-sm text-gray-500 mb-1 md:mb-0 md:w-32">2023.10.20</span>
+                    <span class="inline-block bg-jpa-pink text-white text-xs px-2 py-1 rounded mr-3 w-max mb-1 md:mb-0">重要</span>
+                    <a href="#" class="hover:text-jpa-pink transition">所属ライバー募集オーディションを開始しました！</a>
+                </li>
+                <li class="flex flex-col md:flex-row md:items-center border-b border-gray-100 pb-3 scroll-fade">
+                    <span class="text-sm text-gray-500 mb-1 md:mb-0 md:w-32">2023.10.15</span>
+                    <span class="inline-block bg-gray-800 text-white text-xs px-2 py-1 rounded mr-3 w-max mb-1 md:mb-0">メディア</span>
+                    <a href="#" class="hover:text-jpa-pink transition">福岡の地元テレビ局にJPAが特集されました。</a>
+                </li>
+                <li class="flex flex-col md:flex-row md:items-center border-b border-gray-100 pb-3 scroll-fade">
+                    <span class="text-sm text-gray-500 mb-1 md:mb-0 md:w-32">2023.09.01</span>
+                    <span class="inline-block bg-jpa-cyan text-white text-xs px-2 py-1 rounded mr-3 w-max mb-1 md:mb-0">お知らせ</span>
+                    <a href="#" class="hover:text-jpa-pink transition">ホームページをリニューアルオープンしました。</a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-jpa-darker text-white relative clip-diagonal-top">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-12 md:mb-0 pr-0 md:pr-12 scroll-fade">
+                    <h2 class="text-sm font-bold text-jpa-cyan tracking-widest mb-2">ABOUT US</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold mb-6 leading-relaxed">
+                        ライバーエンターテイメントとは？<br>
+                        <span class="text-gradient-clip font-english italic">Ready to Bloom?</span>
+                    </h3>
+                    <p class="text-gray-400 leading-loose mb-6">
+                        JPAは、福岡から世界へ羽ばたくタレントをメディアに輩出し、
+                        次世代のスターを生み出すプロジェクトです。
+                    </p>
+                    <p class="text-gray-400 leading-loose">
+                        スマホ一つで自分を表現し、ファンと繋がり、夢を叶える。
+                        そんな「ライバー」という新しい生き方を、私たちは全力でサポートします。
+                        初心者でも安心のマネジメント体制で、あなたの可能性を最大限に引き出します。
+                    </p>
+                </div>
+                <div class="md:w-1/2 relative scroll-fade">
+                    <!-- Stylized Image -->
+                    <div class="relative rounded-lg overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-jpa-cyan to-jpa-pink opacity-40 mix-blend-color"></div>
+                        <img src="img/about-image.jpg" alt="Streaming girl" class="w-full h-auto rounded-lg shadow-2xl transition duration-700" onerror="this.src='https://via.placeholder.com/1000x600/333/fff?text=about-image.jpg'">
+                    </div>
+                    <!-- Decoration Element -->
+                    <div class="absolute -bottom-6 -right-6 w-24 h-24 bg-jpa-pink rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse"></div>
+                    <div class="absolute -top-6 -left-6 w-24 h-24 bg-jpa-cyan rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse" style="animation-delay: 1s;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Management / Support Section -->
+    <section id="support" class="py-24 bg-gray-50 relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-fade">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">マネジメント領域</h2>
+                <p class="text-gray-500 font-english tracking-widest">OUR SUPPORT</p>
+                <div class="w-16 h-1 bg-gradient-to-r from-jpa-cyan to-jpa-pink mx-auto mt-4 rounded"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <!-- Left: Images -->
+                <div class="grid grid-cols-2 gap-4 scroll-fade">
+                    <img src="img/support-1.jpg" alt="Food Support" class="rounded-2xl shadow-lg transform translate-y-8" onerror="this.src='https://via.placeholder.com/600x600/ddd/333?text=support-1.jpg'">
+                    <img src="img/support-2.jpg" alt="Tech Support" class="rounded-2xl shadow-lg" onerror="this.src='https://via.placeholder.com/600x600/ddd/333?text=support-2.jpg'">
+                </div>
+
+                <!-- Right: Text -->
+                <div class="scroll-fade">
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-3 flex items-center">
+                            <i class="fas fa-check-circle text-jpa-pink mr-3"></i>
+                            <span class="border-b-2 border-jpa-pink pb-1">トップライバーによる指導</span>
+                        </h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            実績のあるトップライバーが直接ノウハウを伝授。
+                            配信のコツから、ファン獲得の戦略まで丁寧にサポートします。
+                        </p>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-3 flex items-center">
+                            <i class="fas fa-check-circle text-jpa-pink mr-3"></i>
+                            <span class="border-b-2 border-jpa-pink pb-1">データ分析・コンサルティング</span>
+                        </h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            視聴者データに基づいた配信時間の提案や企画立案を行い、
+                            効率的にファンを増やすための戦略を立てます。
+                        </p>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-3 flex items-center">
+                            <i class="fas fa-check-circle text-jpa-pink mr-3"></i>
+                            <span class="border-b-2 border-jpa-pink pb-1">トラブル対応・税務相談</span>
+                        </h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            配信中のトラブル対応や、確定申告などの税務面も
+                            提携専門家を通じてサポート。安心して活動に専念できます。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Gradient Section -->
+    <section class="py-16 bg-gradient-to-r from-jpa-cyan to-jpa-pink text-white">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-8 italic font-english">OFFICIAL PARTNER APPS</h2>
+            <div class="flex flex-wrap justify-center gap-8 md:gap-16 items-center opacity-90">
+                <!-- Replace icons with SVG logos in production -->
+                <div class="text-4xl md:text-6xl"><i class="fab fa-tiktok"></i></div>
+                <div class="text-4xl md:text-6xl"><i class="fab fa-instagram"></i></div>
+                <div class="text-4xl md:text-6xl"><i class="fab fa-youtube"></i></div>
+            </div>
+            <p class="mt-8 text-sm font-medium">※その他多数のライブ配信アプリに対応しています</p>
+        </div>
+    </section>
+
+    <!-- Features / Success Section (Dark) -->
+    <section class="py-24 bg-jpa-darker text-white clip-diagonal-top">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-fade">
+                <h2 class="text-3xl font-bold mb-4">JPAで叶える未来</h2>
+                <p class="text-gray-400">SUCCESS & MERIT</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-gray-900 p-8 rounded-xl text-center border border-gray-800 hover:border-jpa-pink transition duration-300 scroll-fade">
+                    <div class="w-20 h-20 mx-auto bg-gradient-to-br from-jpa-pink to-red-500 rounded-full flex items-center justify-center mb-6 shadow-lg">
+                        <i class="fas fa-video text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">プロ機材での配信</h3>
+                    <p class="text-gray-400 text-sm leading-loose">
+                        事務所のスタジオを利用可能。<br>
+                        高音質・高画質な配信で<br>
+                        ライバルに差をつけられます。
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-gray-900 p-8 rounded-xl text-center border border-gray-800 hover:border-jpa-pink transition duration-300 scroll-fade" style="transition-delay: 0.2s;">
+                    <div class="w-20 h-20 mx-auto bg-gradient-to-br from-jpa-pink to-red-500 rounded-full flex items-center justify-center mb-6 shadow-lg">
+                        <i class="fas fa-smile-beam text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">美容・サロン優待</h3>
+                    <p class="text-gray-400 text-sm leading-loose">
+                        提携美容室やネイルサロンを<br>
+                        特別価格で利用可能。<br>
+                        自分磨きもサポートします。
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-gray-900 p-8 rounded-xl text-center border border-gray-800 hover:border-jpa-pink transition duration-300 scroll-fade" style="transition-delay: 0.4s;">
+                    <div class="w-20 h-20 mx-auto bg-gradient-to-br from-jpa-pink to-red-500 rounded-full flex items-center justify-center mb-6 shadow-lg">
+                        <i class="fas fa-clipboard-list text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">マネージャー制</h3>
+                    <p class="text-gray-400 text-sm leading-loose">
+                        一人ひとりに担当がつきます。<br>
+                        悩み相談からスケジュール管理まで<br>
+                        二人三脚で歩みます。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA / Contact Section -->
+    <section id="audition" class="py-24 bg-white text-center relative overflow-hidden">
+        <!-- Background subtle pattern -->
+        <div class="absolute inset-0 opacity-5 bg-[radial-gradient(#ff00cc_1px,transparent_1px)] [background-size:16px_16px]"></div>
+
+        <div class="container mx-auto px-6 relative z-10 scroll-fade">
+            <h2 class="text-3xl md:text-4xl font-bold text-jpa-pink mb-2">CONTACT / ENTRY</h2>
+            <p class="text-gray-600 mb-8">所属希望・ご相談はこちら</p>
+            
+            <a href="#" class="inline-flex items-center justify-center bg-gradient-to-r from-jpa-pink to-red-500 text-white font-bold text-xl px-12 py-5 rounded-full shadow-xl hover:shadow-2xl transform hover:translate-y-[-4px] transition duration-300 w-full md:w-auto max-w-lg btn-pulse">
+                <i class="fab fa-line text-3xl mr-4"></i>
+                公式LINEで応募する
+                <i class="fas fa-chevron-right ml-4"></i>
+            </a>
+
+            <p class="mt-6 text-gray-500 text-xs">
+                ※LINEアプリが起動します。<br>
+                24時間いつでもメッセージ受付中！
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 border-t border-gray-800">
+        <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-8 md:mb-0 text-center md:text-left">
+                <div class="text-3xl font-english font-black italic tracking-tighter mb-2">
+                    JPA<span class="text-sm not-italic font-normal ml-2 text-gray-400">Production</span>
+                </div>
+                <!-- 変更点: 郵便番号と詳細な住所を削除 -->
+                <p class="text-gray-400 text-sm">
+                    福岡県福岡市中央区
+                </p>
+            </div>
+            
+            <div class="flex space-x-6 mb-8 md:mb-0">
+                <a href="#" class="text-gray-400 hover:text-white text-2xl transition"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white text-2xl transition"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white text-2xl transition"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+        <div class="container mx-auto px-6 mt-8 pt-8 border-t border-gray-800 text-center md:text-right">
+            <p class="text-gray-600 text-xs">&copy; 2023 JPA Production. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Interactions -->
+    <script>
+        // Header Background Change on Scroll
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('bg-black', 'bg-opacity-80', 'backdrop-blur-md', 'shadow-md');
+                header.classList.remove('py-4');
+                header.classList.add('py-2');
+            } else {
+                header.classList.remove('bg-black', 'bg-opacity-80', 'backdrop-blur-md', 'shadow-md');
+                header.classList.add('py-4');
+                header.classList.remove('py-2');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const menuBtn = document.getElementById('menu-btn');
+        // const closeBtn = document.getElementById('close-btn'); // Removed explicit close button for cleaner UI
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        const menuIcon = menuBtn.querySelector('i');
+
+        function toggleMenu() {
+            const isClosed = mobileMenu.classList.contains('translate-x-full');
+            if (isClosed) {
+                mobileMenu.classList.remove('translate-x-full');
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-times');
+            } else {
+                mobileMenu.classList.add('translate-x-full');
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+            }
+        }
+
+        menuBtn.addEventListener('click', toggleMenu);
+        // closeBtn.addEventListener('click', toggleMenu);
+        
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', toggleMenu);
+        });
+
+        // Intersection Observer for Scroll Animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target); // Only animate once
+                }
+            });
+        }, observerOptions);
+
+        const fadeElements = document.querySelectorAll('.scroll-fade');
+        fadeElements.forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
